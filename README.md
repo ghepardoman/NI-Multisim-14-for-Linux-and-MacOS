@@ -45,18 +45,56 @@ This bash script automates the full process of installing **NI Circuit Design Su
 | 🟢 openSUSE | [openSUSE](https://www.opensuse.org/) Tumbleweed |
 
 
-## 🍎 MacOS Support 
+## 🍎 macOS Support
 
 ### Requirements
+
 - macOS 10.14 (Mojave) or later *(the script has been tested on macOS 26)*
 - Intel or Apple Silicon
 
-Many of the required dependencies are already on the system.
-If `git` is not already present in your system, type it in your terminal: it will yield an error but you will then be prompted to install the XCode Command Line Tools and the issue will be fixed.
+Many of the required dependencies are already available on macOS. If `git` is not installed, type `git` in your terminal. macOS will prompt you to install the Xcode Command Line Tools.
 
-Wine should be installed with Homebrew: `brew install --cask wine-stable winetricks`.
-If Wine *suddenly disappears*, `brew remove` it and install it again.
+### Intel Macs
 
+Wine should be installed with Homebrew:
+
+```bash
+brew install --cask wine-stable winetricks
+```
+
+If Wine suddenly disappears, remove it and install it again.
+
+### Apple Silicon Macs (ARM64)
+
+Apple Silicon requires a **native ARM64 Wine build with FEX-Emu and 4 KB memory page support**. Rosetta 2 is not required.
+
+[MetalSharp-Wine](https://github.com/metalsharp/MetalSharp-Wine) is one compatible option, although other Wine distributions meeting these requirements can also be used.
+
+The installation script automatically detects Apple Silicon and adapts the installation process accordingly.
+
+**The following operations are handled automatically by the script:**
+
+- Creates a dedicated Wine prefix for Multisim, without installing Wine Mono.
+- Downloads the official NI Circuit Design Suite 14.3.0 offline installer (ISO), allowing the user to choose between the Educational and Professional editions.
+- Installs the required Microsoft Visual C++ Redistributables, .NET Framework 3.5 and 4.8, Windows Script Host 5.7, MSXML 6.0, GDI+ and other prerequisites.
+- Installs Microsoft Office Primary Interop Assemblies and generates native images for CLR 2.0 assemblies to improve .NET Framework 3.5 installation stability.
+- Optionally generates native images for CLR 4.0 assemblies using NGen.
+- Configures Wine to use Windows 10 compatibility mode.
+- Installs the NI components in silent mode and monitors the installation process automatically.
+- Installs the required MDAC and Microsoft Jet database engine components.
+- Downloads and installs the Multisim.app shortcut in `/Applications`.
+
+Installation progress is reported through the terminal. The full installation output is saved to `/tmp/multisim143-install-full.log` and can optionally be displayed by enabling verbose mode when prompted by the script.
+
+**Compatibility notes:**
+
+- Only NI Circuit Design Suite **14.3.0** is supported on Apple Silicon. Version 14.3.1 is currently incompatible.
+- The offline installer is required; the online installer is used on other supported platforms.
+- A FEX-enabled ARM64 Wine build with 4 KB memory page support is mandatory.
+- The script requires Wine, Winetricks, wget, git, cabextract, curl and unzip to be installed beforehand.
+- Installation can take a considerable amount of time, particularly while setting up the .NET Framework components.
+
+Enjoy Multisim on Apple Silicon!
 ---
 
 ## 💻 Install
